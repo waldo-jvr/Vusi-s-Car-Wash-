@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vusi's Car Wash – Book a Wash</title>
+<meta name="description" content="Book your car wash with Vusi. Mondays & Fridays, 07:00–17:00, 45-minute slots.">
+<style>
+  :root{
+    --bg:#06121f; --bg2:#0b2238; --card:#0f2c47; --line:#1d4468;
+    --text:#eaf6ff; --muted:#8fb2cc; --accent:#26c6ff; --accent2:#7df9c9;
+    --warn:#ffb347; --bad:#ff6b6b; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
+    background:radial-gradient(1200px 600px at 80% -10%,#0f4a7a55,transparent),var(--bg);min-height:100vh;overflow-x:hidden}
+  /* bubbles */
+  .bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .bubbles i{position:absolute;bottom:-60px;border-radius:50%;border:1.5px solid #26c6ff55;
+    background:radial-gradient(circle at 30% 30%,#ffffff33,#26c6ff0f);animation:rise linear infinite}
+  @keyframes rise{to{transform:translateY(-115vh) translateX(30px);opacity:0}}
+  header,main,footer{position:relative;z-index:1}
+  header{max-width:980px;margin:0 auto;padding:22px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.2rem;letter-spacing:.2px}
+  .logo .drop{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:22px;box-shadow:0 6px 24px #26c6ff55}
+  .logo small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
+  nav{display:flex;gap:6px;background:#0b2238aa;border:1px solid var(--line);padding:4px;border-radius:999px}
+  nav button{background:none;border:0;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.85rem}
+  nav button.on{background:var(--accent);color:#04202f}
+  main{max-width:980px;margin:0 auto;padding:20px}
+  .hero{padding:26px 0 8px}
+  .hero h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;font-weight:900}
+  .hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);margin-top:10px;max-width:560px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .pill{font-size:.78rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#0b223899;color:var(--muted)}
+  .pill b{color:var(--text)}
+  .steps{display:flex;gap:8px;margin:26px 0 18px}
+  .steps div{flex:1;height:6px;border-radius:6px;background:var(--line);transition:.3s}
+  .steps div.done{background:var(--accent)}
+  .steps div.cur{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .card{background:linear-gradient(180deg,var(--card),#0c2339);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  h2{font-size:1.25rem;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+  .grid{display:grid;gap:12px}
+  .services{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .svc{cursor:pointer;text-align:left;color:inherit;font:inherit;background:#0a2036;border:1.5px solid var(--line);border-radius:14px;padding:16px;transition:.2s;position:relative}
+  .svc:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .svc.sel{border-color:var(--accent2);background:#0e3350;box-shadow:0 0 0 3px #7df9c922}
+  .svc .ic{font-size:1.8rem}
+  .svc h3{margin:6px 0 2px;font-size:1.02rem}
+  .svc p{color:var(--muted);font-size:.8rem;min-height:2.4em}
+  .svc .price{margin-top:10px;font-weight:800;color:var(--accent2);font-size:1.15rem}
+  .tag{position:absolute;top:10px;right:10px;font-size:.65rem;font-weight:800;background:var(--warn);color:#2b1a00;padding:3px 8px;border-radius:999px}
+  .vehicle{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .chip{cursor:pointer;border:1.5px solid var(--line);background:#0a2036;color:var(--text);padding:9px 14px;border-radius:999px;font-weight:600;font-size:.85rem}
+  .chip.sel{background:var(--accent);color:#04202f;border-color:var(--accent)}
+  /* calendar */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cal-head button{background:#0a2036;border:1px solid var(--line);color:var(--text);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:1.1rem}
+  .cal-head button:disabled{opacity:.3;cursor:not-allowed}
+  .cal-head strong{font-size:1.05rem}
+  .dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .dow span{text-align:center;color:var(--muted);font-size:.72rem;font-weight:700;padding:4px 0}
+  .day{aspect-ratio:1;border-radius:10px;border:1.5px solid transparent;background:transparent;color:#4d6f8a;font:inherit;font-weight:600;position:relative}
+  .day.open{background:#0a2036;border-color:var(--line);color:var(--text);cursor:pointer}
+  .day.open:hover{border-color:var(--accent);transform:scale(1.05)}
+  .day.sel{background:var(--accent);color:#04202f;border-color:var(--accent)}
+  .day.full{background:#2a1620;color:#a06;cursor:not-allowed;border-color:#4a2230}
+  .day.today::after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent2)}
+  .day small{display:block;font-size:.6rem;font-weight:500;opacity:.8}
+  .legend{display:flex;gap:14px;margin-top:12px;font-size:.75rem;color:var(--muted);flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  /* slots */
+  .slots{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+  .slot{cursor:pointer;border:1.5px solid var(--line);background:#0a2036;color:var(--text);padding:12px 6px;border-radius:12px;font:inherit;font-weight:700;transition:.15s}
+  .slot small{display:block;font-weight:500;color:var(--muted);font-size:.68rem;margin-top:2px}
+  .slot:hover:not(:disabled){border-color:var(--accent);transform:translateY(-2px)}
+  .slot.sel{background:var(--accent);color:#04202f;border-color:var(--accent)}
+  .slot.sel small{color:#04202f}
+  .slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+  /* form */
+  label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 5px;font-weight:600}
+  input,textarea,select{width:100%;background:#0a2036;border:1.5px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font:inherit}
+  input:focus,textarea:focus,select:focus{outline:0;border-color:var(--accent)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{margin-bottom:14px}
+  .err{color:var(--bad);font-size:.75rem;margin-top:4px;min-height:1em}
+  .summary{background:#0a2036;border:1px dashed var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  .summary div{display:flex;justify-content:space-between;padding:6px 0;font-size:.92rem}
+  .summary div span:first-child{color:var(--muted)}
+  .summary .total{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:1.1rem;font-weight:800}
+  .actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+  .btn{border:0;cursor:pointer;font:inherit;font-weight:800;padding:13px 22px;border-radius:12px;transition:.15s}
+  .btn.pri{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04202f}
+  .btn.pri:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px #26c6ff44}
+  .btn.pri:disabled{opacity:.4;cursor:not-allowed}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+  .btn.danger{background:#3a1822;color:#ff9a9a;border:1px solid #5a2433;padding:8px 14px;font-size:.8rem}
+  /* success */
+  .ok{text-align:center;padding:20px 0}
+  .ok .tick{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:42px;color:#04202f;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(0)}}
+  .ref{display:inline-block;margin:10px 0;padding:8px 18px;border-radius:10px;background:#0a2036;border:1px dashed var(--accent);font-family:ui-monospace,Consolas,monospace;letter-spacing:2px;font-weight:800;color:var(--accent2)}
+  /* lists */
+  .bk{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0a2036;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;flex-wrap:wrap}
+  .bk h4{font-size:.98rem}
+  .bk p{color:var(--muted);font-size:.8rem;margin-top:2px}
+  .empty{text-align:center;color:var(--muted);padding:30px 0}
+  .hide{display:none!important}
+  footer{max-width:980px;margin:30px auto 40px;padding:0 20px;color:var(--muted);font-size:.78rem;text-align:center}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120px);background:#0e3350;border:1px solid var(--accent);padding:12px 20px;border-radius:12px;z-index:9;transition:.35s;font-weight:600}
+  .toast.show{transform:translate(-50%,0)}
+  @media(max-width:560px){.two{grid-template-columns:1fr}header{flex-direction:column;align-items:flex-start}.card{padding:16px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+<header>
+  <div class="logo"><div class="drop">💧</div><div>Vusi's Car Wash<small>Sparkle on wheels</small></div></div>
+  <nav>
+    <button data-view="book" class="on">Book</button>
+    <button data-view="mine">My bookings</button>
+    <button data-view="admin">Vusi</button>
+  </nav>
+</header>
+
+<main>
+  <!-- BOOK -->
+  <section id="view-book">
+    <div class="hero">
+      <h1>A clean car, <span>booked in 60 seconds.</span></h1>
+      <p>Pick your wash, choose a slot, done. Vusi opens every Monday and Friday.</p>
+      <div class="pills"><span class="pill">📅 <b>Mondays & Fridays</b></span><span class="pill">🕖 <b>07:00 – 17:00</b></span><span class="pill">⏱ <b>45-min</b> slots</span><span class="pill hide" id="demoPill">⚠️ Demo mode – not connected to server</span></div>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="card" id="stage"></div>
+  </section>
+
+  <!-- MINE -->
+  <section id="view-mine" class="hide">
+    <div class="card">
+      <h2>My bookings</h2>
+      <p class="sub">Bookings made on this device. Enter your phone number to find them anywhere on it.</p>
+      <div id="mineList"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="view-admin" class="hide">
+    <div class="card" id="adminBox"></div>
+  </section>
+</main>
+
+<footer>© Vusi's Car Wash · Mon & Fri 07:00–17:00 · Pay on the day (cash / card / EFT) · Call Vusi: <a style="color:var(--accent)" href="tel:+27765807715">076 580 7715</a></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIG ============ */
+const CFG = {
+  openDays:[1,5],            // Monday, Friday
+  startHour:7, endHour:17,   // 07:00–17:00
+  slotMin:45,
+  bays:1,                    // cars washed at the same time
+  weeksAhead:8,
+  adminPin:"1234",           // demo mode only; live PIN is the ADMIN_PIN env var on Vercel
+  currency:"R"
+};
+const SERVICES=[
+  {id:"express",ic:"🚿",name:"Express Wash",desc:"Quick exterior hand wash, rinse & dry.",price:125},
+  {id:"engine",ic:"🔧",name:"Engine Wash & Dry",desc:"Safe engine bay degrease, wash & dry.",price:180},
+  {id:"valet",ic:"✨",name:"Valet",desc:"Full foam wash and leather treatment.",price:300,tag:"BEST VALUE"}
+];
+const KEY="vusi_bookings_v1";
+
+/* ============ STORAGE (swap for API later) ============ */
+const mkStore=key=>{let mem=[];return{
+  all(){try{return JSON.parse(localStorage.getItem(key))||mem}catch{return mem}},
+  save(a){mem=a;try{localStorage.setItem(key,JSON.stringify(a))}catch{}},
+  add(b){const a=this.all();a.push(b);this.save(a)},
+  remove(id){this.save(this.all().filter(b=>b.id!==id))}}};
+const store=mkStore(KEY);            // demo-mode bookings (only used when no server)
+const mine=mkStore("vusi_mine_v1");  // this device's own bookings (for "My bookings")
+
+/* ============ API ============ */
+const api={async call(path,body){
+  const r=await fetch("/api/"+path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  let j=null;try{j=await r.json()}catch{}
+  if(!r.ok)throw{status:j?r.status:0,msg:j&&j.error};
+  if(!j)throw{status:0};
+  return j}};
+let AV={},DEMO=false;
+async function loadAvail(){
+  try{AV=(await api.call("availability")).taken;DEMO=false}catch{DEMO=true}
+  const p=$("#demoPill");if(p)p.classList.toggle("hide",!DEMO);
+}
+const go=n=>loadAvail().then(()=>{S.step=n;render()});
+/* ============ HELPERS ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromIso=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const hm=min=>`${pad(Math.floor(min/60))}:${pad(min%60)}`;
+const money=n=>CFG.currency+n;
+const fmtDate=s=>fromIso(s).toLocaleDateString("en-ZA",{weekday:"long",day:"numeric",month:"long"});
+const isOpenDay=d=>CFG.openDays.includes(d.getDay());
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+function slotsForDay(){ // start minutes
+  const out=[];for(let m=CFG.startHour*60;m+CFG.slotMin<=CFG.endHour*60;m+=CFG.slotMin)out.push(m);return out;
+}
+const TOTAL_SLOTS=slotsForDay().length;
+function taken(date,start){return DEMO?store.all().some(b=>b.date===date&&b.start===start):(AV[date]||[]).includes(start)}
+function slotPast(date,start){
+  const d=fromIso(date),now=new Date();
+  d.setHours(0,start,0,0);return d<=now;
+}
+function freeCount(date){return slotsForDay().filter(s=>!taken(date,s)&&!slotPast(date,s)).length}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ============ STATE ============ */
+let S={step:0,veh:"Sedan",svc:null,date:null,start:null,name:"",phone:"",plate:"",notes:"",email:"",mailed:null,ref:null,month:null};
+const STEPS=["Service","Date","Time","Details","Done"];
+const price=()=>S.svc?SERVICES.find(s=>s.id===S.svc).price:0;
+
+function renderSteps(){
+  $("#steps").innerHTML=STEPS.map((_,i)=>`<div class="${i<S.step?"done":i===S.step?"cur":""}"></div>`).join("");
+}
+function render(){
+  renderSteps();
+  const st=$("#stage");
+  if(S.step===0){
+    st.innerHTML=`<h2>1 · Choose your wash</h2><p class="sub">Same price for every vehicle.</p>
+    <div class="grid services">${SERVICES.map(s=>`<button class="svc ${S.svc===s.id?"sel":""}" data-svc="${s.id}">
+      ${s.tag?`<span class="tag">${s.tag}</span>`:""}<div class="ic">${s.ic}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="price">${money(s.price)}</div></button>`).join("")}</div>
+    <div class="actions"><span></span><button class="btn pri" id="next" ${S.svc?"":"disabled"}>Choose date →</button></div>`;
+
+    $$("[data-svc]").forEach(b=>b.onclick=()=>{S.svc=b.dataset.svc;render()});
+    $("#next").onclick=()=>go(1);
+  }
+  if(S.step===1){
+    if(!S.month){const t=today0();S.month=new Date(t.getFullYear(),t.getMonth(),1)}
+    const m=S.month,first=new Date(m.getFullYear(),m.getMonth(),1),offset=(first.getDay()+6)%7;
+    const dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    const t=today0(),maxD=new Date(t);maxD.setDate(maxD.getDate()+CFG.weeksAhead*7);
+    let cells="";for(let i=0;i<offset;i++)cells+=`<span></span>`;
+    for(let d=1;d<=dim;d++){
+      const dt=new Date(m.getFullYear(),m.getMonth(),d),k=iso(dt);
+      const ok=isOpenDay(dt)&&dt>=t&&dt<=maxD;
+      if(!ok){cells+=`<button class="day" disabled>${d}</button>`;continue}
+      const f=freeCount(k),cls=["day","open"];
+      if(f===0)cls.push("full");if(S.date===k)cls.push("sel");if(+dt===+t)cls.push("today");
+      cells+=`<button class="${cls.join(" ")}" data-d="${k}" ${f===0?"disabled":""}>${d}<small>${f===0?"full":f+" free"}</small></button>`;
+    }
+    const prevOk=new Date(m.getFullYear(),m.getMonth(),0)>=t, nextOk=new Date(m.getFullYear(),m.getMonth()+1,1)<=maxD;
+    st.innerHTML=`<h2>2 · Pick a day</h2><p class="sub">Vusi is open on <b>Mondays and Fridays</b> only.</p>
+    <div class="cal-head"><button id="prev" ${prevOk?"":"disabled"}>‹</button><strong>${m.toLocaleDateString("en-ZA",{month:"long",year:"numeric"})}</strong><button id="nxt" ${nextOk?"":"disabled"}>›</button></div>
+    <div class="dow">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<span>${x}</span>`).join("")}</div><div class="days">${cells}</div>
+    <div class="legend"><span><i style="background:#0a2036;border:1px solid var(--line)"></i>Available</span><span><i style="background:#2a1620"></i>Fully booked</span><span><i style="background:var(--accent)"></i>Selected</span></div>
+    <div class="actions"><button class="btn ghost" id="back">← Back</button><button class="btn pri" id="next" ${S.date?"":"disabled"}>Choose time →</button></div>`;
+    $("#prev").onclick=()=>{S.month=new Date(m.getFullYear(),m.getMonth()-1,1);render()};
+    $("#nxt").onclick=()=>{S.month=new Date(m.getFullYear(),m.getMonth()+1,1);render()};
+    $$("[data-d]").forEach(b=>b.onclick=()=>{S.date=b.dataset.d;S.start=null;render()});
+    $("#back").onclick=()=>{S.step=0;render()};$("#next").onclick=()=>go(2);
+  }
+  if(S.step===2){
+    st.innerHTML=`<h2>3 · Pick a time</h2><p class="sub">${fmtDate(S.date)} · each wash slot is ${CFG.slotMin} minutes.</p>
+    <div class="grid slots">${slotsForDay().map(s=>{
+      const dis=taken(S.date,s)||slotPast(S.date,s);
+      return`<button class="slot ${S.start===s?"sel":""}" data-s="${s}" ${dis?"disabled":""}>${hm(s)}<small>to ${hm(s+CFG.slotMin)}</small></button>`}).join("")}</div>
+    <div class="actions"><button class="btn ghost" id="back">← Back</button><button class="btn pri" id="next" ${S.start!=null?"":"disabled"}>Your details →</button></div>`;
+    $$("[data-s]").forEach(b=>b.onclick=()=>{S.start=+b.dataset.s;render()});
+    $("#back").onclick=()=>{S.step=1;render()};$("#next").onclick=()=>{S.step=3;render()};
+  }
+  if(S.step===3){
+    const sv=SERVICES.find(s=>s.id===S.svc);
+    st.innerHTML=`<h2>4 · Almost there</h2><p class="sub">Confirm your booking details.</p>
+    <div class="summary">
+      <div><span>Service</span><span>${sv.name}</span></div>
+      <div><span>Date</span><span>${fmtDate(S.date)}</span></div>
+      <div><span>Time</span><span>${hm(S.start)} – ${hm(S.start+CFG.slotMin)}</span></div>
+      <div class="total"><span>Total (pay on the day)</span><span>${money(price())}</span></div></div>
+    <div class="two"><div class="field"><label for="f-name">Full name</label><input id="f-name" autocomplete="name" value="${esc(S.name)}"><div class="err" id="e-name"></div></div>
+    <div class="field"><label for="f-phone">Cellphone</label><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="082 123 4567" value="${esc(S.phone)}"><div class="err" id="e-phone"></div></div></div>
+    <div class="field"><label for="f-email">Email (optional, so we can send your confirmation)</label><input id="f-email" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email)}"><div class="err" id="e-email"></div></div>
+    <div class="field"><label for="f-plate">Number plate (optional)</label><input id="f-plate" value="${esc(S.plate)}" placeholder="CA 123-456"></div>
+    <div class="field"><label for="f-notes">Notes for Vusi (optional)</label><textarea id="f-notes" rows="2">${esc(S.notes)}</textarea></div>
+    <div class="actions"><button class="btn ghost" id="back">← Back</button><button class="btn pri" id="confirm">Confirm booking ✓</button></div>`;
+    $("#back").onclick=()=>{keep();S.step=2;render()};
+    $("#confirm").onclick=confirmBooking;
+  }
+  if(S.step===4){
+    const sv=SERVICES.find(s=>s.id===S.svc);
+    st.innerHTML=`<div class="ok"><div class="tick">✓</div><h2>You're booked in!</h2>
+    <p class="sub">See you ${fmtDate(S.date)} at <b>${hm(S.start)}</b>, ${esc(S.name.split(" ")[0])}.</p>
+    <div class="ref">${S.ref}</div>
+    <p class="sub">${sv.name} · ${money(price())} on the day</p>
+    ${S.mailed&&S.mailed.customer?`<p class="sub">📧 Confirmation emailed to ${esc(S.email)}</p>`:""}
+    <p class="sub">Questions? Call Vusi on <a style="color:var(--accent)" href="tel:+27765807715">076 580 7715</a></p>
+    <div class="actions" style="justify-content:center"><button class="btn ghost" id="ics">📅 Add to calendar</button><button class="btn pri" id="again">Book another</button></div></div>`;
+    $("#again").onclick=()=>{S={...S,step:0,svc:null,date:null,start:null,ref:null};render()};
+    $("#ics").onclick=downloadIcs;
+    confetti();
+  }
+}
+function keep(){S.email=$("#f-email").value;S.name=$("#f-name").value;S.phone=$("#f-phone").value;S.plate=$("#f-plate").value;S.notes=$("#f-notes").value}
+async function confirmBooking(){
+  keep();let bad=false;
+  $("#e-name").textContent=$("#e-phone").textContent=$("#e-email").textContent="";
+  if(S.name.trim().length<2){$("#e-name").textContent="Please enter your name";bad=true}
+  if(!/^(\+?27|0)\d{9}$/.test(S.phone.replace(/[\s-]/g,""))){$("#e-phone").textContent="Enter a valid SA number";bad=true}
+  if(S.email.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim())){$("#e-email").textContent="Enter a valid email address";bad=true}
+  if(bad)return;
+  const btn=$("#confirm");btn.disabled=true;btn.textContent="Booking…";
+  const payload={date:S.date,start:S.start,svc:S.svc,name:S.name.trim(),email:S.email.trim(),phone:S.phone.replace(/[\s-]/g,""),plate:S.plate.trim(),notes:S.notes.trim()};
+  try{
+    let b;S.mailed=null;
+    if(DEMO){
+      if(taken(S.date,S.start))throw{status:409};
+      b={...payload,id:"VCW-"+Math.random().toString(36).slice(2,6).toUpperCase(),price:price(),created:Date.now()};store.add(b);
+    }else{const r=await api.call("book",payload);b=r.booking;S.mailed=r.email||null}
+    mine.add(b);S.ref=b.id;S.step=4;render();
+  }catch(e){
+    btn.disabled=false;btn.textContent="Confirm booking ✓";
+    if(e.status===409){toast("Sorry, that slot was just taken");await loadAvail();S.step=2;S.start=null;render()}
+    else toast(e.msg||"Couldn't book – check your connection and try again");
+  }
+}
+function downloadIcs(){
+  const sv=SERVICES.find(s=>s.id===S.svc),d=S.date.replace(/-/g,"");
+  const t=m=>`${d}T${pad(Math.floor(m/60))}${pad(m%60)}00`;
+  const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:${S.ref}@vusis\r\nDTSTAMP:${t(0)}\r\nDTSTART:${t(S.start)}\r\nDTEND:${t(S.start+CFG.slotMin)}\r\nSUMMARY:Car wash – ${sv.name}\r\nLOCATION:Vusi's Car Wash\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="car-wash.ics";a.click();
+}
+
+/* ============ MY BOOKINGS / ADMIN ============ */
+function bkRow(b,admin){
+  const sv=SERVICES.find(s=>s.id===b.svc);
+  return`<div class="bk"><div><h4>${fmtDate(b.date)} · ${hm(b.start)}–${hm(b.start+CFG.slotMin)}</h4>
+  <p>${sv?sv.name:esc(b.svc)} · ${money(b.price)}${admin?` · ${esc(b.name)} · <a style="color:var(--accent)" href="tel:${esc(b.phone)}">${esc(b.phone)}</a>${b.email?" · "+esc(b.email):""}${b.plate?" · "+esc(b.plate):""}`:""} · <code>${esc(b.id)}</code></p>${admin&&b.notes?`<p>📝 ${esc(b.notes)}</p>`:""}</div>
+  <button class="btn danger" data-cancel="${esc(b.id)}" data-date="${b.date}" data-start="${b.start}" data-phone="${esc(b.phone)}">Cancel</button></div>`;
+}
+const upcoming=a=>a.filter(b=>fromIso(b.date)>=today0()).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
+function renderMine(){
+  const list=upcoming(mine.all());
+  $("#mineList").innerHTML=list.length?list.map(b=>bkRow(b,false)).join(""):`<div class="empty">🫧 No upcoming bookings yet.</div>`;
+  bindCancel(renderMine,false);
+}
+function bindCancel(cb,admin){$$("[data-cancel]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("Cancel this booking?"))return;
+  const id=b.dataset.cancel,date=b.dataset.date,start=+b.dataset.start,phone=b.dataset.phone;
+  try{
+    if(DEMO)store.remove(id);
+    else if(admin)await adm("cancel",{date,start});
+    else await api.call("cancel",{id,date,start,phone});
+    mine.remove(id);toast("Booking cancelled");cb();
+  }catch(e){
+    if(e.status===404){mine.remove(id);cb()}
+    else toast(e.msg||"Couldn't cancel – try again");
+  }})}
+
+/* ---- admin: logins, schedule and block-outs ---- */
+let auth=null; // {user,pin,role}
+const adm=(action,extra)=>api.call("admin",{user:auth.user,pin:auth.pin,action,...extra});
+async function fetchAdmin(){
+  if(DEMO)return store.all();
+  const r=await adm("list");auth.role=r.role;return r.bookings;
+}
+function openDateList(){const out=[],t=today0();for(let i=0;i<=CFG.weeksAhead*7;i++){const d=new Date(t);d.setDate(d.getDate()+i);if(isOpenDay(d))out.push(iso(d))}return out}
+function blockRow(date,label,list){
+  const whole=list.length===TOTAL_SLOTS;
+  return`<div class="bk" style="border-color:#7a5c1e;background:#1d1a10"><div><h4>🔒 ${esc(label)} · ${whole?"whole day":list.length+" slot"+(list.length>1?"s":"")}</h4><p>${whole?"Closed to customers":list.map(x=>hm(x.start)).join(", ")+" · closed to customers"}</p></div>
+  ${auth.role==="manager"?`<button class="btn danger" data-unblock="${date}|${list.map(x=>x.start).join(",")}">Unblock</button>`:""}</div>`;
+}
+async function renderAdmin(){
+  const box=$("#adminBox");
+  if(!auth){
+    box.innerHTML=`<h2>Management login</h2><p class="sub">Vusi and Noelee: sign in to see bookings and block out dates.</p>
+    <div class="two" style="max-width:520px"><div class="field"><label for="a-user">Name</label><input id="a-user" autocapitalize="none" autocomplete="username" placeholder="noelee"></div>
+    <div class="field"><label for="a-pin">PIN</label><input id="a-pin" type="password" inputmode="numeric" autocomplete="current-password"></div></div>
+    <button class="btn pri" id="go">Sign in</button>`;
+    const doLogin=async()=>{
+      const u=$("#a-user").value.trim(),p=$("#a-pin").value;
+      auth={user:u,pin:p,role:"manager"};
+      try{
+        await loadAvail();
+        if(DEMO){if(p!==CFG.adminPin)throw{status:401,msg:"Wrong name or PIN"}}
+        else await fetchAdmin();
+        renderAdmin();
+      }catch(e){auth=null;toast(e.status===401||e.status===429?e.msg:(e.msg||"Couldn't reach server"))}
+    };
+    $("#go").onclick=doLogin;$("#a-pin").onkeydown=e=>{if(e.key==="Enter")doLogin()};return;
+  }
+  let all;try{all=upcoming(await fetchAdmin())}catch(e){auth=null;toast("Session expired");return renderAdmin()}
+  const manager=auth.role==="manager",bks=all.filter(b=>!b.blocked);
+  const rev=bks.reduce((n,b)=>n+b.price,0),days={};
+  all.forEach(b=>{const d=days[b.date]=days[b.date]||{bk:[],bl:{}};
+    if(b.blocked)(d.bl[b.label]=d.bl[b.label]||[]).push(b);else d.bk.push(b)});
+  const form=manager?`<div class="summary" style="margin:6px 0 10px"><h3 style="font-size:1rem;margin-bottom:10px">🔒 Block out time (Management, Executives, closures)</h3>
+    <div class="two"><div class="field"><label for="b-date">Date</label><select id="b-date">${openDateList().map(d=>`<option value="${d}">${fmtDate(d)}</option>`).join("")}</select></div>
+    <div class="field"><label for="b-label">Reason / who it's for</label><input id="b-label" list="b-labels" value="Management"><datalist id="b-labels"><option>Management</option><option>Executives</option><option>Closed</option></datalist></div></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--text);margin-bottom:10px"><input type="checkbox" id="b-all" checked style="width:auto"> Whole day</label>
+    <div class="vehicle hide" id="b-slots">${slotsForDay().map(s=>`<button class="chip" data-bs="${s}">${hm(s)}</button>`).join("")}</div>
+    <button class="btn pri" id="b-go">Block it out</button></div>`:`<p class="sub">Signed in as staff: you can view and cancel bookings. Ask a manager to block out dates.</p>`;
+  box.innerHTML=`<h2>Schedule</h2><p class="sub">Signed in as <b>${esc(auth.user)}</b> (${auth.role}) · ${bks.length} upcoming booking${bks.length===1?"":"s"} · expected ${money(rev)}</p>${form}
+  ${Object.keys(days).sort().map(d=>`<h3 style="margin:16px 0 8px;font-size:.95rem;color:var(--accent2)">${fmtDate(d)} · ${days[d].bk.length} booking${days[d].bk.length===1?"":"s"}</h3>${Object.keys(days[d].bl).map(l=>blockRow(d,l,days[d].bl[l])).join("")}${days[d].bk.map(b=>bkRow(b,true)).join("")}`).join("")||`<div class="empty">Nothing booked or blocked yet.</div>`}
+  <div style="display:flex;gap:10px;margin-top:14px"><button class="btn ghost" id="refresh">↻ Refresh</button><button class="btn ghost" id="lock">Sign out</button></div>`;
+  $("#refresh").onclick=renderAdmin;$("#lock").onclick=()=>{auth=null;renderAdmin()};bindCancel(renderAdmin,true);
+  $$("[data-unblock]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Open these times up to customers again?"))return;
+    const [date,st]=b.dataset.unblock.split("|"),starts=st.split(",").map(Number);
+    try{
+      if(DEMO)store.save(store.all().filter(x=>!(x.blocked&&x.date===date&&starts.includes(x.start))));
+      else await adm("unblock",{date,starts});
+      toast("Unblocked");renderAdmin();
+    }catch(e){toast(e.msg||"Couldn't unblock")}
+  });
+  if(manager){
+    $("#b-all").onchange=e=>$("#b-slots").classList.toggle("hide",e.target.checked);
+    $$("[data-bs]").forEach(b=>b.onclick=()=>b.classList.toggle("sel"));
+    $("#b-go").onclick=async()=>{
+      const date=$("#b-date").value,label=$("#b-label").value.trim()||"Blocked",whole=$("#b-all").checked;
+      const slots=whole?"all":$$("[data-bs].sel").map(b=>+b.dataset.bs);
+      if(!whole&&!slots.length)return toast("Pick at least one time");
+      try{
+        let r;
+        if(DEMO){
+          r={blocked:0,conflicts:[]};
+          (whole?slotsForDay():slots).forEach(s=>{
+            if(slotPast(date,s))return;
+            if(store.all().some(x=>x.date===date&&x.start===s)){r.conflicts.push(s);return}
+            store.add({blocked:true,id:"BLK-"+Math.random().toString(36).slice(2,6).toUpperCase(),date,start:s,label,name:label,phone:"",price:0,svc:"",created:Date.now()});r.blocked++;
+          });
+        }else r=await adm("block",{date,label,slots});
+        toast(`Blocked ${r.blocked} slot${r.blocked===1?"":"s"}`+(r.conflicts.length?` · ${r.conflicts.length} already booked, left as is`:""));
+        renderAdmin();
+      }catch(e){toast(e.msg||"Couldn't block")}
+    };
+  }
+}
+/* ============ NAV + FX ============ */
+$$("nav button").forEach(b=>b.onclick=()=>{
+  $$("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["book","mine","admin"].forEach(v=>$("#view-"+v).classList.toggle("hide",v!==b.dataset.view));
+  if(b.dataset.view==="mine")renderMine();if(b.dataset.view==="admin")renderAdmin();if(b.dataset.view==="book")render();
+});
+(function bubbles(){const w=$("#bubbles");for(let i=0;i<22;i++){const e=document.createElement("i"),s=8+Math.random()*34;
+  e.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${9+Math.random()*14}s;animation-delay:${-Math.random()*20}s`;w.appendChild(e)}})();
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:20";document.body.appendChild(c);
+  c.width=innerWidth;c.height=innerHeight;const x=c.getContext("2d"),cols=["#26c6ff","#7df9c9","#fff","#ffb347"];
+  const p=Array.from({length:110},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,s:4+Math.random()*5,c:cols[Math.random()*4|0]}));
+  let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.vy+=.38;q.x+=q.vx;q.y+=q.vy;x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,q.s/2,0,7);x.fill()});
+    if(++f<120)requestAnimationFrame(tick);else c.remove()})();
+}
+loadAvail().then(render);
+</script>
+</body>
+</html>
