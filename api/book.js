@@ -33,9 +33,9 @@ module.exports = async (req, res) => {
       notes: clean(b.notes, 200),
       created: Date.now(),
     };
-    const [claimed] = await redis([["HSETNX", "bookings:" + b.date, String(start), JSON.stringify(booking)]]);
+    const [claimed] = await redis([["HSETNX", "vcw:bookings:" + b.date, String(start), JSON.stringify(booking)]]);
     if (!claimed) return send(res, 409, { error: "Slot already taken" });
-    await redis([["SADD", "dates", b.date]]);
+    await redis([["SADD", "vcw:dates", b.date]]);
     const mail = await sendBookingEmails(booking); // never throws; booking is already saved
     send(res, 200, { booking, email: mail });
   } catch (e) {

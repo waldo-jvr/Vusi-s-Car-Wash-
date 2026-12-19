@@ -7,7 +7,7 @@ module.exports = async (req, res) => {
   try {
     const { id, date, start, phone } = req.body || {};
     if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return send(res, 400, { error: "Invalid booking" });
-    const key = "bookings:" + date;
+    const key = "vcw:bookings:" + date;
     const [raw] = await redis([["HGET", key, String(Number(start))]]);
     if (!raw) return send(res, 404, { error: "Booking not found" });
     const b = JSON.parse(raw);

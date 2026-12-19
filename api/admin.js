@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
     const b = req.body || {};
     // Brute-force guard: 10 wrong tries per IP, then locked for 15 minutes.
     const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
-    const failKey = "fail:" + ip;
+    const failKey = "vcw:fail:" + ip;
     const [tries] = await redis([["GET", failKey]]);
     if (Number(tries) >= 10) return send(res, 429, { error: "Too many attempts. Try again in 15 minutes." });
 
@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
 
     if (b.action === "cancel") {
       if (!validDate(b.date)) return send(res, 400, { error: "Invalid date" });
-      await redis([["HDEL", "bookings:" + b.date, String(Number(b.start))]]);
+      await redis([["HDEL", "vcw:bookings:" + b.date, String(Number(b.start))]]);
       return send(res, 200, { ok: true });
     }
 
@@ -70,14 +70,14 @@ module.exports = async (req, res) => {
         if (e) return send(res, 400, { error: e });
         usable.push(s);
       }
-      const key = "bookings:" + b.date;
+      const key = "vcw:bookings:" + b.date;
       const out = await redis(
         usable.map((s) => [
           "HSETNX", key, String(s),
           JSON.stringify({ id: "BLK-" + crypto.randomBytes(3).toString("hex").toUpperCase(), blocked: true, label, name: label, phone: "", price: 0, svc: "", date: b.date, start: s, by: u.name, created: Date.now() }),
         ])
       );
-      if (usable.length) await redis([["SADD", "dates", b.date]]);
+      if (usable.length) await redis([["SADD", "vcw:dates", b.date]]);
       const conflicts = usable.filter((_, i) => !out[i]);
       return send(res, 200, { blocked: usable.length - conflicts.length, conflicts });
     }
@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
     if (b.action === "unblock") {
       if (!manager) return send(res, 403, { error: "Managers only" });
       if (!validDate(b.date) || !Array.isArray(b.starts)) return send(res, 400, { error: "Invalid request" });
-      const key = "bookings:" + b.date;
+      const key = "vcw:bookings:" + b.date;
       const starts = b.starts.map(Number);
       const [vals] = await redis([["HMGET", key, ...starts.map(String)]]);
       // only ever delete blocks here, never a customer's booking
@@ -95,9 +95,9 @@ module.exports = async (req, res) => {
     }
 
     // default: list
-    const [allDates] = await redis([["SMEMBERS", "dates"]]);
+    const [allDates] = await redis([["SMEMBERS", "vcw:dates"]]);
     const dates = (allDates || []).filter((d) => d >= todaySA()).sort();
-    const rows = dates.length ? await redis(dates.map((d) => ["HVALS", "bookings:" + d])) : [];
+    const rows = dates.length ? await redis(dates.map((d) => ["HVALS", "vcw:bookings:" + d])) : [];
     send(res, 200, { bookings: rows.flat().map((s) => JSON.parse(s)), role: u.role, name: u.name });
   } catch (e) {
     send(res, 500, { error: e.message });
